@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Penulis</title>
+</head>
+<body>
+    <div>
+        <h1>Manajemen Penulis Perpustakaan</h1>
+        <?php if (!empty($message)): ?>
+            <p <?php echo htmlspecialchars($message_type); ?>">
+                <?php echo htmlspecialchars($message); ?>
+            </p>
+        <?php endif; ?>
+
+        <h2>Tambah Penulis Baru</h2>
+        <div>
+            <a href="index.php">Daftar Buku</a>
+            <a href="authors.php">Manajemen Penulis</a>
+            <a href="users.php">Users</a>
+            <a href="borrow_transactions.php">Transaksi Peminjaman</a>
+        </div>
+        <form method="POST">
+            <div>
+                <label for="author_name">Nama Penulis:</label>
+                <input type="text" id="author_name" name="author_name" required>
+            </div>
+            <button type="submit" name="add_author">Tambah Penulis</button>
+        </form>
+
+        <h2>Daftar Penulis</h2>
+        <?php if (empty($authors)): ?>
+            <p>Belum ada penulis dalam database.</p>
+        <?php else: ?>
+            <table>
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Nama Penulis</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php $i = 1; foreach ($authors as $author): ?>
+                        <tr>
+                            <td><?php echo htmlspecialchars($i++); ?></td>
+                            <td>
+                                <?php if ($edit_author_id === $author['id']): ?>
+                                    <form method="POST" style="display: flex; gap: 10px;">
+                                        <input type="hidden" name="edit_author_id" value="<?php echo htmlspecialchars($author['id']); ?>">
+                                        <input type="text" name="new_author_name" value="<?php echo htmlspecialchars($author['name']); ?>" required>
+                                        <button type="submit" name="update_author">Simpan</button>
+                                        <a href="authors.php" style="padding: 6px 12px; background: #ccc; color: #333; border-radius: 4px; text-decoration: none;">Batal</a>
+                                    </form>
+                                <?php else: ?>
+                                    <?php echo htmlspecialchars($author['name']); ?>
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <?php if ($edit_author_id === $author['id']): ?>
+                                <?php else: ?>
+                                <form method="POST" style="display: inline;" onsubmit="return confirm('Apakah Anda yakin ingin menghapus penulis ini? (Hanya bisa dihapus jika tidak ada buku terkait)');">
+                                    <input type="hidden" name="delete_author" value="<?php echo htmlspecialchars($author['id']); ?>">
+                                    <button type="submit">Hapus</button>
+                                </form>
+                                <form method="POST" style="display: inline;">
+                                    <input type="hidden" name="edit_author_id" value="<?php echo htmlspecialchars($author['id']); ?>">
+                                    <button type="submit" name="edit_mode">Edit</button>
+                                </form>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        <?php endif; ?>
+    </div>
+</body>
+</html>

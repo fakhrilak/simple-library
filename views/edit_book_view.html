@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Buku</title>
+</head>
+<body>
+<div>
+    <h1>Edit Buku</h1>
+
+    <?php if (!empty($error)): ?>
+        <div><?php echo htmlspecialchars($error); ?></div>
+    <?php endif; ?>
+
+    <div>
+        <a href="index.php">Daftar Buku</a>
+        <a href="authors.php">Manajemen Penulis</a>
+        <a href="users.php">Users</a>
+        <a href="borrow_transactions.php">Transaksi Peminjaman</a>
+    </div>
+
+    <form method="POST">
+        <input type="hidden" name="id" value="<?php echo htmlspecialchars($book['id']); ?>">
+        <div>
+            <label for="title">Judul Buku:</label>
+            <input type="text" id="title" name="title" value="<?php echo htmlspecialchars($book['title']); ?>" required>
+        </div>
+
+        <div>
+            <label for="publication_year">Tahun Terbit:</label>
+            <input type="number" id="publication_year" name="publication_year" value="<?php echo htmlspecialchars($book['publication_year']); ?>" min="1000" max="<?php echo date('Y'); ?>" required>
+        </div>
+
+        <div>
+            <label for="author_id">Nama Penulis:</label>
+            <select id="author_id" name="author_id" required>
+                <option value="">-- Pilih Penulis --</option>
+                <?php if (!empty($authors)): ?>
+                    <?php foreach ($authors as $author): ?>
+                        <option value="<?php echo htmlspecialchars($author['id']); ?>" <?php echo $author['id'] == $book['author_id'] ? 'selected' : ''; ?>>
+                            <?php echo htmlspecialchars($author['name']); ?>
+                        </option>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <option value="" disabled>Tidak ada penulis tersedia. Tambahkan penulis dulu.</option>
+                <?php endif; ?>
+            </select>
+        </div>
+
+        <div style="margin-top: 20px;">
+            <a href="index.php">Batal</a>
+            <button type="submit">Simpan Perubahan</button>
+        </div>
+    </form>
+</div>
+</body>
+</html>

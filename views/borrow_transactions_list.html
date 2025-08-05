@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Perpustakaan - Transaksi Peminjaman</title>
+</head>
+<body>
+    <div>
+        <h1>Manajemen Transaksi Peminjaman</h1>
+        <div>
+            <a href="index.php">Daftar Buku</a>
+            <a href="authors.php">Manajemen Penulis</a>
+            <a href="users.php">Users</a>
+            <a href="borrow_transactions.php">Transaksi Peminjaman</a>
+        </div>
+        
+        <h2>Tambah Transaksi Peminjaman</h2>
+        <form method="GET" action="borrow_transactions.php">
+            <input type="text" name="book_search" placeholder="Cari buku (judul/kode)..." value="<?= htmlspecialchars($_GET['book_search'] ?? '') ?>">
+            <button type="submit">Cari Buku</button>
+            <?php if (!empty($_GET['book_search'])): ?>
+                <a href="borrow_transactions.php">Reset</a>
+            <?php endif; ?>
+        </form>
+
+        <form method="POST">
+            <div>
+                <label for="user_id">Pilih User:</label>
+                <select name="user_id" id="user_id" required>
+                    <?php foreach ($users as $user): ?>
+                        <option value="<?= $user['id'] ?>"><?= htmlspecialchars($user['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            
+            <div>
+                <label for="book_id">Pilih Buku:</label>
+                <select name="book_id" id="book_id" required>
+                    <?php if (empty($books)): ?>
+                        <option disabled>Tidak ada buku yang ditemukan. Silakan cari lagi.</option>
+                    <?php else: ?>
+                        <?php foreach ($books as $book): ?>
+                            <option value="<?= $book['id'] ?>">
+                                <?= htmlspecialchars($book['title']) ?> (<?= $book['book_code'] ?>)
+                            </option>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </select>
+            </div>
+            
+            <div>
+                <label for="borrow_date">Tanggal Pinjam:</label>
+                <input type="date" name="borrow_date" id="borrow_date" required>
+            </div>
+            <div>
+                <label for="return_date">Tanggal Kembali:</label>
+                <input type="date" name="return_date" id="return_date">
+            </div>
+            <button type="submit" name="add_transaction">Simpan Peminjaman</button>
+        </form>
+
+        <hr>
+        <h2>Daftar Peminjaman</h2>
+        <form method="GET" action="borrow_transactions.php">
+            <input type="text" name="search" placeholder="Cari buku di daftar..." value="<?= htmlspecialchars($_GET['search'] ?? '') ?>">
+            <button type="submit">Cari</button>
+            <?php if (!empty($_GET['search'])): ?>
+                <a href="borrow_transactions.php">Reset</a>
+            <?php endif; ?>
+        </form>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Buku</th>
+                    <th>Tanggal Pinjam</th>
+                    <th>Tanggal Kembali</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tbody>
+                    <?php foreach ($transactions as $tr): ?>
+                    <tr data-id="<?= $tr['id'] ?>">
+                        <td><?= htmlspecialchars($tr['user_name']) ?></td>
+                        <td><?= htmlspecialchars($tr['book_title']) ?></td>
+                        <td><?= $tr['borrow_date'] ?></td>
+                        <td><?= $tr['return_date'] ?? '-' ?></td>
+                        <td>
+                            <?php if (isset($edit_id) && $edit_id === (int)$tr['id']): ?>
+                                <form method="POST" action="borrow_transactions.php">
+                                    <input type="hidden" name="id" value="<?= $tr['id'] ?>">
+                                    <select name="status">
+                                        <option value="0" <?= $tr['status'] == 0 ? 'selected' : '' ?>>Dipinjam</option>
+                                        <option value="1" <?= $tr['status'] == 1 ? 'selected' : '' ?>>Dikembalikan</option>
+                                    </select>
+                                    <button type="submit" name="update_status">Simpan</button>
+                                    <a href="borrow_transactions.php">Batal</a>
+                                </form>
+                            <?php else: ?>
+                                <span><?= $tr['status'] == 1 ? 'Dikembalikan' : 'Dipinjam' ?></span>
+                            <?php endif; ?>
+                        </td>
+                        <?php if (isset($edit_id) && $edit_id === (int)$tr['id']): ?>
+                        <?php else: ?>
+                            <td>
+                            <?php if ($tr['status'] == 0): ?>
+                                <form method="GET" style="display:inline;">
+                                    <input type="hidden" name="edit" value="<?= $tr['id'] ?>">
+                                    <button type="submit">Edit</button>
+                                </form>
+                            <?php endif; ?>
+                            <a href="borrow_transactions.php?delete=<?= $tr['id'] ?>" onclick="return confirm('Yakin ingin menghapus transaksi ini?')">Hapus</a>
+                            </td>
+                        <?php endif; ?>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        function toggleEdit(id) {
+            const row = document.querySelector(`tr[data-id="${id}"]`);
+            const statusCell = row.querySelector('.status-cell');
+            statusCell.classList.toggle('editing');
+        }
+    </script>
+</body>
+</html>
